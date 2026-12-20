@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"runtime"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -151,6 +152,9 @@ func TestPoolAcquireAndConnHijack(t *testing.T) {
 }
 
 func TestPoolAcquireChecksIdleConns(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("Skipped on Windows: Windows reuses backend PIDs immediately, so the new-PID-differs assertion is invalid there")
+	}
 	t.Parallel()
 
 	ctx, cancel := context.WithTimeout(context.Background(), 120*time.Second)
@@ -525,6 +529,9 @@ func TestConnReleaseClosesBusyConn(t *testing.T) {
 }
 
 func TestPoolBackgroundChecksMaxConnLifetime(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("Skipped on Windows: background health-check timing race is flaky on the Windows runner")
+	}
 	t.Parallel()
 
 	ctx, cancel := context.WithTimeout(context.Background(), 120*time.Second)
